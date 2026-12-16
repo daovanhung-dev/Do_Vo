@@ -9,6 +9,7 @@ const musicToggle = document.querySelector("#music-toggle");
 let trackingAllowed = Boolean(token);
 let consentToken = "";
 let queuedChoices = [];
+let musicManuallyPaused = false;
 
 function endpoint(path) {
   return `${apiBase}${path}`;
@@ -59,21 +60,42 @@ choiceButtons.forEach((button) => {
   });
 });
 
+function updateMusicToggle(playing, label = playing ? "Tắt nhạc nền" : "Bật nhạc nền") {
+  musicToggle.setAttribute("aria-pressed", String(playing));
+  musicToggle.querySelector("span").textContent = label;
+}
+
+async function startMusic() {
+  if (!music.paused || musicManuallyPaused) return;
+  try {
+    await music.play();
+    updateMusicToggle(true);
+  } catch {
+    updateMusicToggle(false, "Chạm để phát nhạc");
+  }
+}
+
+music.addEventListener("playing", () => updateMusicToggle(true));
+music.addEventListener("pause", () => updateMusicToggle(false));
+
 musicToggle.addEventListener("click", async () => {
   if (music.paused) {
-    try {
-      await music.play();
-      musicToggle.setAttribute("aria-pressed", "true");
-      musicToggle.querySelector("span").textContent = "Tắt nhạc nền";
-    } catch {
-      musicToggle.querySelector("span").textContent = "Không phát được nhạc";
-    }
+    musicManuallyPaused = false;
+    await startMusic();
   } else {
+    musicManuallyPaused = true;
     music.pause();
-    musicToggle.setAttribute("aria-pressed", "false");
-    musicToggle.querySelector("span").textContent = "Bật nhạc nền";
+    updateMusicToggle(false);
   }
 });
+
+function startMusicAfterGesture(event) {
+  if (event.target instanceof Element && event.target.closest("#music-toggle")) return;
+  void startMusic();
+}
+
+document.addEventListener("pointerdown", startMusicAfterGesture, { once: true });
+document.addEventListener("keydown", startMusicAfterGesture, { once: true });
 
 async function initialize() {
   if (!token) {
@@ -104,4 +126,5 @@ async function initialize() {
   }
 }
 
+void startMusic();
 initialize();

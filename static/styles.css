@@ -24,7 +24,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 
 .letter-page, .home-page {
   min-height: 100svh;
-  background: linear-gradient(115deg, rgba(36, 20, 22, .58), rgba(60, 27, 27, .30)), url("media/hero.jpg") center 49% / cover fixed;
+  background: linear-gradient(115deg, rgba(36, 20, 22, .58), rgba(60, 27, 27, .30)), url("media/hero.png") center 49% / cover fixed;
   padding: clamp(18px, 5vw, 64px);
   display: grid;
   place-items: center;

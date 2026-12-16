@@ -32,7 +32,7 @@ def main() -> None:
     )
     media = OUTPUT / "media"
     media.mkdir()
-    shutil.copy2(ROOT / "sddefault.jpg", media / "hero.jpg")
+    shutil.copy2(ROOT / "romantic-background.png", media / "hero.png")
     shutil.copy2(ROOT / "nhạc nền.m4a", media / "music.m4a")
     (OUTPUT / ".nojekyll").touch()
 

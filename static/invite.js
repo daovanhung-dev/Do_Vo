@@ -55,34 +55,35 @@ function growForgivenessButton(pressCount) {
   forgivenessButton.style.transform = "translate(-50%, -50%)";
 }
 
-function moveSecondaryButtons(pressCount) {
+function randomizeSecondaryButton(button, shrink) {
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
+  if (button.hidden) return;
+  const rect = button.getBoundingClientRect();
+  const baseWidth = Number(button.dataset.originalWidth) || rect.width;
+  const baseHeight = Number(button.dataset.originalHeight) || rect.height;
+  button.dataset.originalWidth = String(baseWidth);
+  button.dataset.originalHeight = String(baseHeight);
+
+  if (!button.classList.contains("choice-dodging")) {
+    document.body.append(button);
+    button.classList.add("choice-dodging");
+    button.style.width = `${baseWidth}px`;
+    button.style.height = `${baseHeight}px`;
+  }
+
+  const displayedWidth = baseWidth * shrink;
+  const displayedHeight = baseHeight * shrink;
+  const maxLeft = Math.max(8, viewportWidth - displayedWidth - 8);
+  const maxTop = Math.max(8, viewportHeight - displayedHeight - 8);
+  button.style.left = `${8 + Math.random() * Math.max(0, maxLeft - 8)}px`;
+  button.style.top = `${8 + Math.random() * Math.max(0, maxTop - 8)}px`;
+  button.style.transform = `scale(${shrink})`;
+}
+
+function moveSecondaryButtons(pressCount) {
   const shrink = Math.max(0.18, 1 - pressCount * 0.08);
-
-  secondaryChoiceButtons.forEach((button) => {
-    if (button.hidden) return;
-    const rect = button.getBoundingClientRect();
-    const baseWidth = Number(button.dataset.originalWidth) || rect.width;
-    const baseHeight = Number(button.dataset.originalHeight) || rect.height;
-    button.dataset.originalWidth = String(baseWidth);
-    button.dataset.originalHeight = String(baseHeight);
-
-    if (!button.classList.contains("choice-dodging")) {
-      document.body.append(button);
-      button.classList.add("choice-dodging");
-      button.style.width = `${baseWidth}px`;
-      button.style.height = `${baseHeight}px`;
-    }
-
-    const displayedWidth = baseWidth * shrink;
-    const displayedHeight = baseHeight * shrink;
-    const maxLeft = Math.max(8, viewportWidth - displayedWidth - 8);
-    const maxTop = Math.max(8, viewportHeight - displayedHeight - 8);
-    button.style.left = `${8 + Math.random() * Math.max(0, maxLeft - 8)}px`;
-    button.style.top = `${8 + Math.random() * Math.max(0, maxTop - 8)}px`;
-    button.style.transform = `scale(${shrink})`;
-  });
+  secondaryChoiceButtons.forEach((button) => randomizeSecondaryButton(button, shrink));
 
   if (pressCount >= 10) {
     secondaryChoiceButtons.forEach((button) => {
@@ -91,6 +92,17 @@ function moveSecondaryButtons(pressCount) {
       button.setAttribute("aria-hidden", "true");
     });
   }
+}
+
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  secondaryChoiceButtons.forEach((button) => {
+    button.addEventListener("mouseenter", () => {
+      if (secondaryPressCount < 10 && !button.hidden) {
+        const shrink = Math.max(0.18, 1 - secondaryPressCount * 0.08);
+        randomizeSecondaryButton(button, shrink);
+      }
+    });
+  });
 }
 
 privateButton.addEventListener("click", () => {

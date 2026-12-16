@@ -4,12 +4,15 @@ const privateButton = document.querySelector("#private-view");
 const consentStatus = document.querySelector("#consent-status");
 const responseNote = document.querySelector("#response-note");
 const choiceButtons = [...document.querySelectorAll("[data-choice]")];
+const forgivenessButton = document.querySelector('[data-choice="forgive"]');
+const secondaryChoiceButtons = choiceButtons.filter((button) => button !== forgivenessButton);
 const music = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
 let trackingAllowed = Boolean(token);
 let consentToken = "";
 let queuedChoices = [];
 let musicManuallyPaused = false;
+let secondaryPressCount = 0;
 
 function endpoint(path) {
   return `${apiBase}${path}`;
@@ -29,6 +32,67 @@ async function sendEvent(path, body, bearer = "") {
   return result;
 }
 
+function growForgivenessButton(pressCount) {
+  if (!forgivenessButton) return;
+  if (pressCount < 4) {
+    forgivenessButton.style.fontSize = `${1 + pressCount * 0.16}rem`;
+    forgivenessButton.style.minHeight = `${76 + pressCount * 18}px`;
+    forgivenessButton.style.transform = `scale(${1 + pressCount * 0.12})`;
+    forgivenessButton.style.zIndex = "5";
+    return;
+  }
+
+  if (!forgivenessButton.classList.contains("promise-cover")) {
+    document.body.append(forgivenessButton);
+    forgivenessButton.classList.add("promise-cover");
+  }
+  const progress = (pressCount - 3) / 7;
+  forgivenessButton.style.width = `${70 + progress * 30}vw`;
+  forgivenessButton.style.height = pressCount === 10 ? "100dvh" : `${36 + progress * 64}vh`;
+  forgivenessButton.style.fontSize = `${1.5 + progress * 3}rem`;
+  forgivenessButton.style.borderRadius = `${18 * (1 - progress)}px`;
+  forgivenessButton.style.minHeight = "0";
+  forgivenessButton.style.transform = "translate(-50%, -50%)";
+}
+
+function moveSecondaryButtons(pressCount) {
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const shrink = Math.max(0.18, 1 - pressCount * 0.08);
+
+  secondaryChoiceButtons.forEach((button) => {
+    if (button.hidden) return;
+    const rect = button.getBoundingClientRect();
+    const baseWidth = Number(button.dataset.originalWidth) || rect.width;
+    const baseHeight = Number(button.dataset.originalHeight) || rect.height;
+    button.dataset.originalWidth = String(baseWidth);
+    button.dataset.originalHeight = String(baseHeight);
+
+    if (!button.classList.contains("choice-dodging")) {
+      document.body.append(button);
+      button.classList.add("choice-dodging");
+      button.style.width = `${baseWidth}px`;
+      button.style.height = `${baseHeight}px`;
+    }
+
+    const displayedWidth = baseWidth * shrink;
+    const displayedHeight = baseHeight * shrink;
+    const maxLeft = Math.max(8, viewportWidth - displayedWidth - 8);
+    const maxTop = Math.max(8, viewportHeight - displayedHeight - 8);
+    button.style.left = `${8 + Math.random() * Math.max(0, maxLeft - 8)}px`;
+    button.style.top = `${8 + Math.random() * Math.max(0, maxTop - 8)}px`;
+    button.style.transform = `scale(${shrink})`;
+  });
+
+  if (pressCount >= 10) {
+    secondaryChoiceButtons.forEach((button) => {
+      button.disabled = true;
+      button.hidden = true;
+      button.setAttribute("aria-hidden", "true");
+    });
+  }
+}
+
 privateButton.addEventListener("click", () => {
   trackingAllowed = false;
   queuedChoices = [];
@@ -40,6 +104,11 @@ privateButton.addEventListener("click", () => {
 choiceButtons.forEach((button) => {
   button.addEventListener("click", async () => {
     const choice = button.dataset.choice;
+    if (choice !== "forgive" && secondaryPressCount < 10) {
+      secondaryPressCount += 1;
+      growForgivenessButton(secondaryPressCount);
+      moveSecondaryButtons(secondaryPressCount);
+    }
     const notes = {
       forgive: "Cảm ơn em đã cho chồng cơ hội. Chồng sẽ chứng minh bằng những điều mình làm mỗi ngày. ♡",
       think: "Em cứ dành thời gian nhé. Khi nào sẵn sàng, chồng sẽ lắng nghe.",
@@ -61,11 +130,13 @@ choiceButtons.forEach((button) => {
 });
 
 function updateMusicToggle(playing, label = playing ? "Tắt nhạc nền" : "Bật nhạc nền") {
+  if (!musicToggle) return;
   musicToggle.setAttribute("aria-pressed", String(playing));
   musicToggle.querySelector("span").textContent = label;
 }
 
 async function startMusic() {
+  if (!music) return;
   if (!music.paused || musicManuallyPaused) return;
   try {
     await music.play();
@@ -75,27 +146,33 @@ async function startMusic() {
   }
 }
 
-music.addEventListener("playing", () => updateMusicToggle(true));
-music.addEventListener("pause", () => updateMusicToggle(false));
+if (music) {
+  music.addEventListener("playing", () => updateMusicToggle(true));
+  music.addEventListener("pause", () => updateMusicToggle(false));
+}
 
-musicToggle.addEventListener("click", async () => {
-  if (music.paused) {
-    musicManuallyPaused = false;
-    await startMusic();
-  } else {
-    musicManuallyPaused = true;
-    music.pause();
-    updateMusicToggle(false);
-  }
-});
+if (musicToggle && music) {
+  musicToggle.addEventListener("click", async () => {
+    if (music.paused) {
+      musicManuallyPaused = false;
+      await startMusic();
+    } else {
+      musicManuallyPaused = true;
+      music.pause();
+      updateMusicToggle(false);
+    }
+  });
+}
 
 function startMusicAfterGesture(event) {
   if (event.target instanceof Element && event.target.closest("#music-toggle")) return;
   void startMusic();
 }
 
-document.addEventListener("pointerdown", startMusicAfterGesture, { once: true });
-document.addEventListener("keydown", startMusicAfterGesture, { once: true });
+if (music) {
+  document.addEventListener("pointerdown", startMusicAfterGesture, { once: true });
+  document.addEventListener("keydown", startMusicAfterGesture, { once: true });
+}
 
 async function initialize() {
   if (!token) {

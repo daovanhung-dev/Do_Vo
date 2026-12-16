@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#572b2a">
+  <title>Trang quản trị · Một lời xin lỗi</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-page">
+  <main class="admin-wrap">
+    <header class="admin-header">
+      <a class="brand-mark" href="index.html" aria-label="Về trang lời nhắn">♡</a>
+      <div>
+        <span class="eyebrow">một lời nhắn riêng</span>
+        <h1>Trang quản trị</h1>
+      </div>
+      <button id="logout-button" class="button button-outline logout-button" type="button" hidden>Đăng xuất</button>
+    </header>
+
+    <section id="login-panel" class="panel login-panel">
+      <div class="panel-icon" aria-hidden="true">✦</div>
+      <h2>Chào chồng</h2>
+      <p>Đăng nhập để tạo liên kết và xem những lượt mở đã được cho phép ghi nhận.</p>
+      <form id="login-form">
+        <label for="admin-password">Mật khẩu quản trị</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary" type="submit">Đăng nhập</button>
+      </form>
+      <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="dashboard-heading">
+        <div>
+          <h2>Những lời nhắn đã gửi</h2>
+          <p>Nhật ký chỉ có lượt mở và lựa chọn được người nhận cho phép lưu.</p>
+        </div>
+        <button id="create-link" class="button button-primary" type="button">＋ Tạo liên kết</button>
+      </div>
+
+      <div id="created-link" class="created-link" hidden>
+        <div><strong>Liên kết mới đã sẵn sàng</strong><span>Chỉ chia sẻ liên kết này với người nhận nhé.</span></div>
+        <div class="copy-row"><input id="share-url" readonly aria-label="Liên kết vừa tạo"><button id="copy-link" class="button button-outline" type="button">Sao chép</button></div>
+        <p id="copy-message" class="form-message" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="dashboard-message" class="dashboard-message" role="status" aria-live="polite"></div>
+
+      <section class="panel data-panel" aria-labelledby="invite-heading">
+        <div class="section-heading"><div><span class="eyebrow">liên kết</span><h3 id="invite-heading">Tình trạng lời nhắn</h3></div><span id="invite-count" class="count-pill">0 liên kết</span></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Ngày tạo</th><th>Lượt mở</th><th>Mở gần nhất</th><th>Lựa chọn</th></tr></thead>
+            <tbody id="invite-rows"><tr><td colspan="4" class="empty-state">Chưa có liên kết. Tạo một liên kết để bắt đầu.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel data-panel" aria-labelledby="event-heading">
+        <div class="section-heading"><div><span class="eyebrow">hoạt động</span><h3 id="event-heading">Nhật ký gần đây</h3></div><span class="count-pill">Tối đa 100 sự kiện</span></div>
+        <div id="event-list" class="event-list"><p class="empty-state">Chưa có sự kiện nào.</p></div>
+      </section>
+
+      <footer class="admin-footer">
+        <p>Thời gian hiển thị theo múi giờ Việt Nam. Không lưu tên, email, vị trí hoặc thông tin thiết bị trong cơ sở dữ liệu của trang.</p>
+        <button id="reset-data" class="text-danger" type="button">Xóa toàn bộ liên kết và nhật ký</button>
+      </footer>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>

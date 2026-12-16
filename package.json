@@ -1,0 +1,21 @@
+{
+  "name": "do-vo-pages-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "neon:dev": "neon dev",
+    "neon:deploy": "neon deploy --env .env"
+  },
+  "dependencies": {
+    "@neon/config": "^1.13.0",
+    "@neon/functions": "^0.8.0",
+    "hono": "^4.0.0",
+    "pg": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.0.0",
+    "neon": "^9.2.0",
+    "typescript": "^5.0.0"
+  }
+}

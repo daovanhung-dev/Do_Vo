@@ -1,15 +1,14 @@
 const apiBase = (window.DO_VO_CONFIG?.apiBaseUrl || "").replace(/\/+$/, "");
 const token = new URLSearchParams(window.location.hash.slice(1)).get("t");
-const gate = document.querySelector("#consent-gate");
-const allowButton = document.querySelector("#allow-tracking");
 const privateButton = document.querySelector("#private-view");
 const consentStatus = document.querySelector("#consent-status");
 const responseNote = document.querySelector("#response-note");
 const choiceButtons = [...document.querySelectorAll("[data-choice]")];
 const music = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
-let trackingAllowed = false;
+let trackingAllowed = Boolean(token);
 let consentToken = "";
+let queuedChoices = [];
 
 function endpoint(path) {
   return `${apiBase}${path}`;
@@ -29,33 +28,12 @@ async function sendEvent(path, body, bearer = "") {
   return result;
 }
 
-function openLetter() {
-  if (gate.open) gate.close();
-  document.querySelector(".letter-card").classList.add("is-open");
-  document.querySelector("[data-choice]").focus({ preventScroll: true });
-}
-
-allowButton.addEventListener("click", async () => {
-  allowButton.disabled = true;
-  privateButton.disabled = true;
-  consentStatus.textContent = "Đang lưu thời điểm mở…";
-  try {
-    const result = await sendEvent("open");
-    consentToken = result.consent_token;
-    trackingAllowed = Boolean(consentToken);
-    consentStatus.textContent = "Đã ghi nhận. Chúc em đọc lời nhắn thật thoải mái.";
-    openLetter();
-  } catch {
-    consentStatus.textContent = "Chưa lưu được lượt mở. Em có thể thử lại hoặc xem mà không ghi nhận.";
-    allowButton.disabled = false;
-    privateButton.disabled = false;
-  }
-});
-
 privateButton.addEventListener("click", () => {
   trackingAllowed = false;
-  responseNote.textContent = "Chế độ riêng tư đang bật: lựa chọn của em chỉ hiện trên trình duyệt này.";
-  openLetter();
+  queuedChoices = [];
+  privateButton.disabled = true;
+  consentStatus.textContent = "Đã dừng ghi nhận các lựa chọn tiếp theo. Thời điểm mở đã được lưu.";
+  responseNote.textContent = "Chồng sẽ tôn trọng lựa chọn của em.";
 });
 
 choiceButtons.forEach((button) => {
@@ -69,6 +47,10 @@ choiceButtons.forEach((button) => {
     responseNote.textContent = notes[choice];
     choiceButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
     if (!trackingAllowed) return;
+    if (!consentToken) {
+      queuedChoices.push(choice);
+      return;
+    }
     try {
       await sendEvent("response", { choice }, consentToken);
     } catch {
@@ -94,10 +76,31 @@ musicToggle.addEventListener("click", async () => {
 });
 
 async function initialize() {
-  gate.showModal();
   if (!token) {
-    allowButton.disabled = true;
-    consentStatus.textContent = "Liên kết thiếu mã mời; em vẫn có thể xem riêng tư.";
+    trackingAllowed = false;
+    privateButton.hidden = true;
+    consentStatus.textContent = "Liên kết này không có mã mời nên hoạt động sẽ không được ghi nhận.";
+    return;
+  }
+
+  try {
+    const result = await sendEvent("open");
+    consentToken = result.consent_token;
+    if (!trackingAllowed) {
+      consentStatus.textContent = "Thời điểm mở đã lưu; ghi nhận lựa chọn tiếp theo đã được dừng.";
+      return;
+    }
+    consentStatus.textContent = "Đã ghi nhận thời điểm mở. Em có thể dừng ghi nhận lựa chọn tiếp theo.";
+    if (queuedChoices.length && trackingAllowed) {
+      const choicesToSave = queuedChoices;
+      queuedChoices = [];
+      for (const choice of choicesToSave) {
+        await sendEvent("response", { choice }, consentToken);
+      }
+    }
+  } catch {
+    trackingAllowed = false;
+    consentStatus.textContent = "Chưa kết nối được Neon; lượt mở và lựa chọn chưa được lưu.";
   }
 }
 

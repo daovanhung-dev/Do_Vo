@@ -48,4 +48,4 @@ uvicorn app:app --host 127.0.0.1 --port 8000 --no-access-log
 
 Mở `http://127.0.0.1:8000/admin`. Nếu cần build site tĩnh thủ công, đặt biến `DO_VO_API_URL` thành URL Neon Function rồi chạy `python3 scripts/build_pages.py`.
 
-Người nhận thấy thông báo trước khi cho phép ghi thời điểm mở và lựa chọn. Nút xem riêng tư không gửi hoạt động lên Neon. Nút xóa trong admin xóa toàn bộ lời mời và nhật ký liên quan.
+Trang hiển thị rõ rằng thời điểm mở và các lựa chọn được lưu vào Neon cho admin xem. Việc ghi nhận lượt mở bắt đầu tự động khi mở link; người nhận có thể dừng ghi nhận các lựa chọn tiếp theo bằng nút trên trang. Không thu thập tên, email, vị trí hoặc thông tin thiết bị. Nút xóa trong admin xóa toàn bộ lời mời và nhật ký liên quan.

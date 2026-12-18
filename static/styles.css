@@ -90,8 +90,6 @@ h1, h2, h3, p { margin-top: 0; }
 .music-toggle { min-height: 42px; margin-top: 3px; padding: 8px 14px; border: 0; border-radius: 999px; color: var(--wine); background: #f6e6e1; cursor: pointer; font-size: .88rem; font-weight: 600; }
 .music-toggle:hover { background: #efdad5; }
 .letter-signoff { display: block; margin-top: 17px; color: var(--muted); font-family: Georgia, serif; font-size: .87rem; font-style: italic; }
-.lively-cat { position: fixed; right: clamp(8px, 2vw, 20px); bottom: clamp(8px, 2vw, 20px); z-index: 1000; width: 112px; height: 112px; pointer-events: none; transform-origin: right bottom; }
-.lively-cat:empty { display: none; }
 
 .consent-status { min-height: 1.4em; margin: 6px 0 0; color: var(--wine); font-size: .8rem; }
 
@@ -159,7 +157,6 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 640px) {
   .letter-page, .home-page { padding: 16px 12px; background-attachment: scroll; }
   .letter-card { padding: 30px 20px 22px; border-radius: 23px; }
-  .lively-cat { right: 6px; bottom: 6px; transform: scale(.68); }
   .letter-card::before, .home-card::before { inset: 7px; border-radius: 17px; }
   .letter-card h1 { font-size: clamp(2.25rem, 10vw, 3.25rem); }
   .letter-copy { font-size: .95rem; }

@@ -6,8 +6,6 @@ import shutil
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from lively_mascot_assets import MASCOT_DIST, patched_lively_mascot_bundle
-
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "static"
@@ -36,14 +34,6 @@ def main() -> None:
     media.mkdir()
     shutil.copy2(ROOT / "romantic-background.png", media / "hero.png")
     shutil.copy2(ROOT / "nhạc nền.m4a", media / "music.m4a")
-
-    mascot = OUTPUT / "vendor" / "lively-mascot"
-    mascot.mkdir(parents=True)
-    (mascot / "lively-mascot.min.js").write_text(patched_lively_mascot_bundle(), encoding="utf-8")
-    shutil.copy2(MASCOT_DIST / "lively-mascot.min.css", mascot / "lively-mascot.min.css")
-    licenses = OUTPUT / "licenses"
-    licenses.mkdir()
-    shutil.copy2(MASCOT_DIST.parent / "LICENSE", licenses / "lively-mascot-LICENSE.txt")
     (OUTPUT / ".nojekyll").touch()
 
 

@@ -8,42 +8,11 @@ const forgivenessButton = document.querySelector('[data-choice="forgive"]');
 const secondaryChoiceButtons = choiceButtons.filter((button) => button !== forgivenessButton);
 const music = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
-const catHost = document.querySelector("#lively-cat");
 let trackingAllowed = Boolean(token);
 let consentToken = "";
 let queuedChoices = [];
 let musicManuallyPaused = false;
 let secondaryPressCount = 0;
-let catHoverCount = 0;
-let catMascot = null;
-
-function initializeCat() {
-  if (!catHost || !window.LivelyMascot?.createMascot) return;
-  catMascot = window.LivelyMascot.createMascot(catHost, {
-    type: "cat",
-    size: 112,
-    followCursor: true,
-    viewMode: "3d",
-    animated: true,
-    hopInterval: null,
-  });
-  updateCatMood();
-}
-
-function updateCatMood() {
-  if (!catMascot) return;
-  let emotion = "35";
-  if (catHoverCount === 0) emotion = "10";
-  else if (catHoverCount < 3) emotion = "02";
-  else if (catHoverCount < 6) emotion = "12";
-  catMascot.setEmotion(emotion);
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initializeCat, { once: true });
-} else {
-  initializeCat();
-}
 
 function endpoint(path) {
   return `${apiBase}${path}`;
@@ -131,10 +100,7 @@ function moveSecondaryButtons(pressCount) {
 
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   secondaryChoiceButtons.forEach((button) => {
-    button.addEventListener("pointerenter", (event) => {
-      if (event.pointerType !== "mouse") return;
-      catHoverCount += 1;
-      updateCatMood();
+    button.addEventListener("mouseenter", () => {
       if (secondaryPressCount < 10 && !button.hidden) {
         const shrink = Math.max(0.18, 1 - secondaryPressCount * 0.08);
         randomizeSecondaryButton(button, shrink);

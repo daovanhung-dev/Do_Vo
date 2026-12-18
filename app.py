@@ -18,11 +18,10 @@ from zoneinfo import ZoneInfo
 import psycopg
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from psycopg.rows import dict_row
-from scripts.lively_mascot_assets import MASCOT_DIST, patched_lively_mascot_bundle
 
 
 ROOT = Path(__file__).resolve().parent
@@ -153,11 +152,6 @@ def background_music() -> FileResponse:
     return FileResponse(ROOT / "nhạc nền.m4a", media_type="audio/mp4")
 
 
-@app.get("/vendor/lively-mascot/lively-mascot.min.js")
-def lively_mascot_script() -> Response:
-    return Response(patched_lively_mascot_bundle(), media_type="text/javascript")
-
-
 @app.get("/api/health")
 def health() -> dict[str, str]:
     with connect_db() as conn:
@@ -269,9 +263,4 @@ def reset_data(request: Request) -> dict[str, bool]:
     return {"deleted": True}
 
 
-app.mount(
-    "/vendor/lively-mascot",
-    StaticFiles(directory=MASCOT_DIST, check_dir=False),
-    name="lively-mascot",
-)
 app.mount("/", StaticFiles(directory=STATIC), name="site")

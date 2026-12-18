@@ -34,6 +34,7 @@ def main() -> None:
     media.mkdir()
     shutil.copy2(ROOT / "romantic-background.png", media / "hero.png")
     shutil.copy2(ROOT / "nhạc nền.m4a", media / "music.m4a")
+    shutil.copy2(STATIC / "cat-mascot.png", media / "cat-mascot.png")
     (OUTPUT / ".nojekyll").touch()
 
 

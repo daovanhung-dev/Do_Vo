@@ -8,14 +8,59 @@ const forgivenessButton = document.querySelector('[data-choice="forgive"]');
 const secondaryChoiceButtons = choiceButtons.filter((button) => button !== forgivenessButton);
 const music = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
+const catCompanion = document.querySelector("#cat-companion");
+const catPupils = [...document.querySelectorAll(".cat-pupil")];
 let trackingAllowed = Boolean(token);
 let consentToken = "";
 let queuedChoices = [];
 let musicManuallyPaused = false;
 let secondaryPressCount = 0;
+let catButtonEntries = 0;
+let lastCatPointerEntryAt = 0;
+let latestPointer = null;
+let gazeFrame = 0;
+
+const catMoods = [
+  { threshold: 0, mood: "happy", label: "Tươi vui" },
+  { threshold: 1, mood: "normal", label: "Bình thường" },
+  { threshold: 3, mood: "sad", label: "Buồn" },
+  { threshold: 6, mood: "crying", label: "Đang khóc" },
+];
+
+function updateCatMood() {
+  if (!catCompanion) return;
+  const currentMood = [...catMoods].reverse().find(({ threshold }) => catButtonEntries >= threshold);
+  catCompanion.dataset.mood = currentMood.mood;
+  catCompanion.setAttribute("aria-label", `Mèo đồng hành: ${currentMood.label}`);
+  catCompanion.querySelector(".cat-mood-label").textContent = currentMood.label;
+}
+
+function updateCatGaze() {
+  gazeFrame = 0;
+  if (!latestPointer || !catCompanion) return;
+  const bounds = catCompanion.getBoundingClientRect();
+  const centerX = bounds.left + bounds.width * 0.5;
+  const centerY = bounds.top + bounds.height * 0.34;
+  const offsetX = Math.max(-1, Math.min(1, (latestPointer.x - centerX) / 120)) * 3.5;
+  const offsetY = Math.max(-1, Math.min(1, (latestPointer.y - centerY) / 120)) * 3.5;
+  catPupils.forEach((pupil) => {
+    pupil.style.setProperty("--gaze-x", `${offsetX}px`);
+    pupil.style.setProperty("--gaze-y", `${offsetY}px`);
+  });
+}
+
+window.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch") return;
+  latestPointer = { x: event.clientX, y: event.clientY };
+  if (!gazeFrame) gazeFrame = window.requestAnimationFrame(updateCatGaze);
+}, { passive: true });
 
 function endpoint(path) {
   return `${apiBase}${path}`;
+}
+
+function setConsentStatus(message) {
+  if (consentStatus) consentStatus.textContent = message;
 }
 
 async function sendEvent(path, body, bearer = "") {
@@ -94,6 +139,18 @@ function moveSecondaryButtons(pressCount) {
   }
 }
 
+secondaryChoiceButtons.forEach((button) => {
+  button.addEventListener("pointerenter", (event) => {
+    if (["mouse", "pen", "touch"].includes(event.pointerType)) {
+      const now = performance.now();
+      if (now - lastCatPointerEntryAt < 120) return;
+      lastCatPointerEntryAt = now;
+      catButtonEntries += 1;
+      updateCatMood();
+    }
+  });
+});
+
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   secondaryChoiceButtons.forEach((button) => {
     button.addEventListener("mouseenter", () => {
@@ -105,13 +162,15 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   });
 }
 
-privateButton.addEventListener("click", () => {
-  trackingAllowed = false;
-  queuedChoices = [];
-  privateButton.disabled = true;
-  consentStatus.textContent = "Đã dừng ghi nhận các lựa chọn tiếp theo. Thời điểm mở đã được lưu.";
-  responseNote.textContent = "Chồng sẽ tôn trọng lựa chọn của em.";
-});
+if (privateButton) {
+  privateButton.addEventListener("click", () => {
+    trackingAllowed = false;
+    queuedChoices = [];
+    privateButton.disabled = true;
+    setConsentStatus("Đã dừng ghi nhận các lựa chọn tiếp theo. Thời điểm mở đã được lưu.");
+    if (responseNote) responseNote.textContent = "Chồng sẽ tôn trọng lựa chọn của em.";
+  });
+}
 
 choiceButtons.forEach((button) => {
   button.addEventListener("click", async () => {
@@ -189,8 +248,8 @@ if (music) {
 async function initialize() {
   if (!token) {
     trackingAllowed = false;
-    privateButton.hidden = true;
-    consentStatus.textContent = "Liên kết này không có mã mời nên hoạt động sẽ không được ghi nhận.";
+    if (privateButton) privateButton.hidden = true;
+    setConsentStatus("Liên kết này không có mã mời nên hoạt động sẽ không được ghi nhận.");
     return;
   }
 
@@ -198,10 +257,10 @@ async function initialize() {
     const result = await sendEvent("open");
     consentToken = result.consent_token;
     if (!trackingAllowed) {
-      consentStatus.textContent = "Thời điểm mở đã lưu; ghi nhận lựa chọn tiếp theo đã được dừng.";
+      setConsentStatus("Thời điểm mở đã lưu; ghi nhận lựa chọn tiếp theo đã được dừng.");
       return;
     }
-    consentStatus.textContent = "Đã ghi nhận thời điểm mở. Em có thể dừng ghi nhận lựa chọn tiếp theo.";
+    setConsentStatus("Đã ghi nhận thời điểm mở. Em có thể dừng ghi nhận lựa chọn tiếp theo.");
     if (queuedChoices.length && trackingAllowed) {
       const choicesToSave = queuedChoices;
       queuedChoices = [];
@@ -211,7 +270,7 @@ async function initialize() {
     }
   } catch {
     trackingAllowed = false;
-    consentStatus.textContent = "Chưa kết nối được Neon; lượt mở và lựa chọn chưa được lưu.";
+    setConsentStatus("Chưa kết nối được Neon; lượt mở và lựa chọn chưa được lưu.");
   }
 }
 

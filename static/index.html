@@ -6,6 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#572b2a">
   <title>Vợ ơi, đọc lời nhắn này nhé</title>
+  <link rel="stylesheet" href="vendor/lively-mascot/lively-mascot.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="letter-page">
@@ -34,34 +35,9 @@
     </section>
   </main>
 
-  <aside id="cat-companion" class="cat-companion" data-mood="happy" role="img" aria-label="Mèo đồng hành: Tươi vui">
-    <div class="cat-stage">
-      <img src="media/cat-mascot.png" alt="" draggable="false">
-      <i class="cat-pupil cat-pupil-left" aria-hidden="true"></i>
-      <i class="cat-pupil cat-pupil-right" aria-hidden="true"></i>
-      <svg class="cat-expression" viewBox="0 0 1303 1207" aria-hidden="true" focusable="false">
-        <g class="cat-brows" fill="none" stroke="#70403b" stroke-linecap="round" stroke-width="13">
-          <path d="M454 342 Q520 310 584 342"></path>
-          <path d="M719 342 Q783 310 849 342"></path>
-        </g>
-        <g class="cat-mouth cat-mouth-happy" fill="none" stroke="#75423f" stroke-linecap="round" stroke-width="12">
-          <path d="M651 558 Q646 582 620 573"></path>
-          <path d="M651 558 Q656 582 682 573"></path>
-        </g>
-        <g class="cat-mouth cat-mouth-sad" fill="none" stroke="#75423f" stroke-linecap="round" stroke-width="12">
-          <path d="M651 558 Q646 574 620 589"></path>
-          <path d="M651 558 Q656 574 682 589"></path>
-        </g>
-        <g class="cat-tears" fill="#65c9e8" stroke="#effbff" stroke-width="7">
-          <path d="M477 435 C446 500 449 552 478 565 C507 552 508 500 477 435Z"></path>
-          <path d="M825 435 C794 500 797 552 826 565 C855 552 856 500 825 435Z"></path>
-        </g>
-      </svg>
-    </div>
-    <span class="cat-mood-label" aria-hidden="true">Tươi vui</span>
-  </aside>
-
   <script src="config.js"></script>
+  <div id="lively-cat" class="lively-cat" aria-hidden="true"></div>
+  <script src="vendor/lively-mascot/lively-mascot.min.js" defer></script>
   <script src="invite.js" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ Frontend được xuất thành site tĩnh cho GitHub Pages. Neon Function `dovo
 
 Project Neon đã có schema `apology_invites` và `apology_events`.
 
-1. Cài Node.js 20 trở lên rồi chạy `npm install`.
+1. Cài Node.js 20 trở lên rồi chạy `npm ci`.
 2. Đăng nhập Neon CLI và liên kết project:
 
    ```bash
@@ -37,9 +37,10 @@ GitHub Pages phục vụ site công khai. Link mời dùng token ngẫu nhiên t
 
 ## Xem trước trên máy
 
-Python 3.10 trở lên:
+Python 3.10 trở lên và Node.js 20 trở lên:
 
 ```bash
+npm ci
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt

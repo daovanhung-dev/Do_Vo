@@ -8,52 +8,42 @@ const forgivenessButton = document.querySelector('[data-choice="forgive"]');
 const secondaryChoiceButtons = choiceButtons.filter((button) => button !== forgivenessButton);
 const music = document.querySelector("#background-music");
 const musicToggle = document.querySelector("#music-toggle");
-const catCompanion = document.querySelector("#cat-companion");
-const catPupils = [...document.querySelectorAll(".cat-pupil")];
+const catHost = document.querySelector("#lively-cat");
 let trackingAllowed = Boolean(token);
 let consentToken = "";
 let queuedChoices = [];
 let musicManuallyPaused = false;
 let secondaryPressCount = 0;
-let catButtonEntries = 0;
-let lastCatPointerEntryAt = 0;
-let latestPointer = null;
-let gazeFrame = 0;
+let catHoverCount = 0;
+let catMascot = null;
 
-const catMoods = [
-  { threshold: 0, mood: "happy", label: "Tươi vui" },
-  { threshold: 1, mood: "normal", label: "Bình thường" },
-  { threshold: 3, mood: "sad", label: "Buồn" },
-  { threshold: 6, mood: "crying", label: "Đang khóc" },
-];
+function initializeCat() {
+  if (!catHost || !window.LivelyMascot?.createMascot) return;
+  catMascot = window.LivelyMascot.createMascot(catHost, {
+    type: "cat",
+    size: 112,
+    followCursor: true,
+    viewMode: "3d",
+    animated: true,
+    hopInterval: null,
+  });
+  updateCatMood();
+}
 
 function updateCatMood() {
-  if (!catCompanion) return;
-  const currentMood = [...catMoods].reverse().find(({ threshold }) => catButtonEntries >= threshold);
-  catCompanion.dataset.mood = currentMood.mood;
-  catCompanion.setAttribute("aria-label", `Mèo đồng hành: ${currentMood.label}`);
-  catCompanion.querySelector(".cat-mood-label").textContent = currentMood.label;
+  if (!catMascot) return;
+  let emotion = "35";
+  if (catHoverCount === 0) emotion = "10";
+  else if (catHoverCount < 3) emotion = "02";
+  else if (catHoverCount < 6) emotion = "12";
+  catMascot.setEmotion(emotion);
 }
 
-function updateCatGaze() {
-  gazeFrame = 0;
-  if (!latestPointer || !catCompanion) return;
-  const bounds = catCompanion.getBoundingClientRect();
-  const centerX = bounds.left + bounds.width * 0.5;
-  const centerY = bounds.top + bounds.height * 0.34;
-  const offsetX = Math.max(-1, Math.min(1, (latestPointer.x - centerX) / 120)) * 3.5;
-  const offsetY = Math.max(-1, Math.min(1, (latestPointer.y - centerY) / 120)) * 3.5;
-  catPupils.forEach((pupil) => {
-    pupil.style.setProperty("--gaze-x", `${offsetX}px`);
-    pupil.style.setProperty("--gaze-y", `${offsetY}px`);
-  });
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeCat, { once: true });
+} else {
+  initializeCat();
 }
-
-window.addEventListener("pointermove", (event) => {
-  if (event.pointerType === "touch") return;
-  latestPointer = { x: event.clientX, y: event.clientY };
-  if (!gazeFrame) gazeFrame = window.requestAnimationFrame(updateCatGaze);
-}, { passive: true });
 
 function endpoint(path) {
   return `${apiBase}${path}`;
@@ -139,21 +129,12 @@ function moveSecondaryButtons(pressCount) {
   }
 }
 
-secondaryChoiceButtons.forEach((button) => {
-  button.addEventListener("pointerenter", (event) => {
-    if (["mouse", "pen", "touch"].includes(event.pointerType)) {
-      const now = performance.now();
-      if (now - lastCatPointerEntryAt < 120) return;
-      lastCatPointerEntryAt = now;
-      catButtonEntries += 1;
-      updateCatMood();
-    }
-  });
-});
-
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   secondaryChoiceButtons.forEach((button) => {
-    button.addEventListener("mouseenter", () => {
+    button.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse") return;
+      catHoverCount += 1;
+      updateCatMood();
       if (secondaryPressCount < 10 && !button.hidden) {
         const shrink = Math.max(0.18, 1 - secondaryPressCount * 0.08);
         randomizeSecondaryButton(button, shrink);
